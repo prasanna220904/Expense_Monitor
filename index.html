@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Expence Monitor💸</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: none;
+            overflow: scroll;
+        }
+        
+        body {
+            min-height: 100vh;
+        }
+
+        h1{
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 300%;
+            font-weight: bolder;
+        }
+
+        .balance{
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 250%;
+            font-weight:500;
+        }
+
+        .inc{
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 200%;
+            font-weight:450;
+            margin-left: 36%;
+            margin-right: 5px;
+            margin-top:20%;
+        }
+
+        .inca{
+            font-size: 200%;
+            color:green;
+        }
+
+        .exp{
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 200%;
+            font-weight:450;  
+            margin-left: 13%; 
+            margin-right: 5px;
+            margin-top:20%;
+        }
+
+        .expa{
+            font-size: 200%;
+            color:red;
+        }
+
+        .reason{
+            width: 70%;
+            margin-left:15%;
+            height:30px;
+            border-width: 1px;
+            border-color: grey;
+            margin-bottom: 30px;
+            margin-top: 30px;
+        }
+
+        .Date{
+            margin-left:18%;
+            height:30px;
+            width: 15%;
+            border-width: 1px;
+            border-color: grey;
+            margin-bottom: 30px;
+            
+        }
+
+        .data{
+            margin-left:2%;
+            height:30px;
+            width: 15%;
+            border-width: 1px;
+            border-color: grey;
+            margin-bottom: 30px;
+        }
+
+        button{
+            border-radius: 3px;
+            border-width: 2px;
+            color: black;
+            background-color: rgb(113, 219, 113);
+            margin-left:2%;
+            width: 10%;
+            height:30px;
+            font-weight: bold ;
+            cursor: pointer;
+        }
+
+        .clearall{
+            margin-left: 15%;
+            background-color:red;
+        }
+
+        .clearone{
+            background-color: white;
+            border: none;
+        }
+
+        table{
+             border: 1px solid black;
+             width:max-content;
+             margin-left: 15% ;
+             width:70%;
+             margin-bottom: 100px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+
+    </style>
+  </head>
+  <body>
+    <div class="js-container"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+
+        function Report({store}){
+            var Exp=0
+            var Inc=0
+            store.forEach((data)=>{if(data.type === "Income"){Inc=Inc+Number(data.amount)}else{Exp=Exp+Number(data.amount)}})
+            return(
+                <>
+                    <div className="balance">
+                        <label for="bal">Balance:</label>
+                        {Inc-Exp}
+                    </div>
+                    <div className="amount">
+                        <label for="income" className="inc">Income:</label>
+                        <span className="inca">{Inc}</span>
+                        <label for="expense" className="exp">Expense:</label>
+                        <span className="expa">{Exp}</span>
+                    </div>
+                </>
+            )
+        }
+
+        function Input({store,refill}){
+            const [inputdesc,funcdesc]=React.useState('')
+            const [inputdate,funcdate]=React.useState('')
+            const [inputamt,funcamt]=React.useState(0)
+            const [inputtype,functype]=React.useState('Income')
+
+            function saveInput(event){
+                if(event.target.name == "Date"){
+                    funcdate(event.target.value)   
+                }
+                else if(event.target.name == "Describtion"){
+                    funcdesc(event.target.value)
+                }
+                else if(event.target.name == "Amount"){
+                    funcamt(event.target.value)
+                }
+                else{
+                    functype(event.target.value)
+                }
+            }
+
+            function AddInput(){
+                if(inputdesc && inputdate && inputtype && inputamt){
+                    refill([
+                        ...store,
+                        {
+                            desc: inputdesc,
+                            date: inputdate,
+                            amount: inputamt,
+                            type: inputtype,
+                            id: crypto.randomUUID()
+                        }
+                    ])
+                    funcdate('')
+                    funcdesc('')
+                    funcamt(0)
+                    functype('Income')
+                }
+                else{
+                    alert("Fill all the fields")
+                }
+            }
+
+            return(
+                <>
+                    <div>
+                        <div>
+                            <input type="text" name="Describtion" placeholder="Reason" onChange={saveInput} value={inputdesc} className="reason" />
+                        </div>
+                        <input type="date" name="Date" onChange={saveInput} value={inputdate} className="Date" />
+                        <input type="number" name="Amount" onChange={saveInput} value={inputamt} className="data" />
+                        <select id="inc-exp" name="type" className="data" onChange={saveInput} value={inputtype}>
+                            <option value="Income">Income</option>
+                            <option value="Expense">Expense</option>
+                        </select>
+                        <button type="button" value="Add Transaction" onClick={AddInput}>Add Transaction</button>
+                    </div>
+                </>
+            )
+        }
+        
+        function  History({store,refill}){
+            return(
+                <>
+                    <table>
+                        <thead>
+                            <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {store.map((e)=>{
+                                return(
+
+                                    <Display date={e.date} type={e.type} desc={e.desc} amount={e.amount} id={e.id} store={store} refill={refill} />
+                                )
+                            })}
+                        </tbody>
+                    </table>
+                </>
+            )
+        }
+
+        function Display({date,type,desc,amount,id,store,refill}){
+            function ClearOne(id){
+                refill(store.filter((item) => item.id !== id))
+            }
+
+            return(
+                <>
+                    <tr>
+                        <td>{date}</td>
+                        <td>{type}</td> 
+                        <td>{desc}</td>
+                        <td>{amount}</td>
+                        <td><button type="button"  value="🗑" onClick={()=>ClearOne(id) } className="clearone">🗑</button></td>
+                    </tr>
+                </>
+
+            )
+        }
+
+        function App(){
+            const [store,refill]=React.useState(()=>{const savedstore=localStorage.getItem("My_list" );
+                                                      return savedstore?JSON.parse(savedstore) : [];
+                                                    })
+
+            React.useEffect(()=>{localStorage.setItem("My_list",JSON.stringify(store));},[store])
+
+            function ClearAll(){
+                refill([])
+            }
+
+            return(
+                <>
+                    <h1>Personal Expense Tracker</h1>
+                    <Report store={store}  />
+                    <Input store={store} refill={refill} />
+                    <History store={store} refill={refill} />
+                    <button type="button" value="Clear All" onClick={ClearAll} className="clearall">Clear All</button>
+                </>
+            )
+        
+        }
+        const container = document.querySelector('.js-container');
+        ReactDOM.createRoot(container).render(<App />);
+    </script>
+  </body>
+</html>
